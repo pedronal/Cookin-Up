@@ -1,16 +1,18 @@
 <script lang="ts">
-import BotaoPrincipal from './botaoPrincipal.vue';
+import MostrarReceitas from './MostrarReceitas.vue';
 import SelecionarIngredientes from './SelecionarIngredientes.vue';
 import SuaLista from './SuaLista.vue';
-import Tag from './Tag.vue';
+
+type Pagina = 'SelecionarIngredientes' | 'MostrarReceitas';
 
 export default {
     data() {
         return {
-            ingredientes: [] as string[]
+            ingredientes: [] as string[],
+            conteudo: 'SelecionarIngredientes' as Pagina
         }
     },
-    components: { SelecionarIngredientes, SuaLista, BotaoPrincipal },
+    components: { SelecionarIngredientes, SuaLista, MostrarReceitas },
     methods: {
         adicionarIngrediente(ingrediente: string) {
             this.ingredientes.push(ingrediente);
@@ -18,6 +20,10 @@ export default {
         
         removerIngrediente(ingrediente: string) {
             this.ingredientes = this.ingredientes.filter(i => i !== ingrediente);
+        },
+
+        navegar(pagina: Pagina) {
+            this.conteudo = pagina;
         },
     }
 }
@@ -28,13 +34,18 @@ export default {
 
         <SuaLista :ingredientes="ingredientes" />
 
-        <SelecionarIngredientes 
+    <KeepAlive include="SelecionarIngredientes">        
+        <SelecionarIngredientes v-if="conteudo === 'SelecionarIngredientes'"
         @adicionar-ingrediente="adicionarIngrediente" 
         @remover-ingrediente="removerIngrediente"
+        @buscar-receitas="navegar('MostrarReceitas')" 
         />
 
-        <BotaoPrincipal texto="Buscar receita" />
-        
+        <MostrarReceitas v-else-if="conteudo === 'MostrarReceitas'" 
+        :ingredientes="ingredientes"
+        @editar-lista="navegar('SelecionarIngredientes')"
+        />
+    </KeepAlive>
     </main>
 </template>
 
